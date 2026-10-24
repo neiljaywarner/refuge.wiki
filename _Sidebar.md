@@ -1,19 +1,48 @@
-### 🌱 Community & Organizers
-* **[🏠 Home](Home)**
-* **[🤝 How You Can Help (Copy/Paste for Circle!)](How-You-Can-Help-Volunteer-Guide)**
-* **[📅 Oct 31 Cutover Plan & 7-Day Overlap](Non-Technical-Roadmap-to-Oct-31)**
-* **[📱 PWA Guide (Members & Organizers)](PWA-Guide-for-Members-and-Organizers)**
-* **[🎛️ Organizer Control Without Coding](Organizer-Remote-Config-Guide)**
-* **[🏘️ Belong Community Spaces](Belong-Community-Guide)**
-* **[🌿 Calm Tech & Sensory Safety](Calm-Tech-and-Accessibility)**
+### 🌱 Community & Organizers (Start Here)
+* **[🏠 Welcome](Home)**
+* **[🤝 How You Can Help](How-You-Can-Help-Volunteer-Guide)**
+* **[📅 Plan through October 31](Non-Technical-Roadmap-to-Oct-31)**
+* **[🏘️ Our Community Spaces](Belong-Community-Guide)**
+* **[❓ Questions for Members and Organizers](Questions-for-Product-Users-and-Alpha-Testers)**
+* **[📱 Why Belong Is Not in the App Stores Yet](Why-No-App-Store-App)**
+* **[📱 Put Belong on Your Phone](How-You-Can-Help-Volunteer-Guide#put-belong-on-your-phone)**
+* **[📱 More about Using Belong from the Web](PWA-Guide-for-Members-and-Organizers)**
+* **[🎥 Android Home-Screen Pictures](PWA-Installation-and-Mobile-Web-Guide)**
+* **[📣 Update the Welcome Message](Organizer-Remote-Config-Guide)**
+* **[📥 Bring Past Posts Over](Circle-CSV-Migration-Guide)**
+* **[🧪 Longer Testing Checklist](Manual-Testing-and-UAT-Flows)**
+* **[🌿 Calm Design and Sensory Comfort](Calm-Tech-and-Accessibility)**
+* **[🌸 Gentle Notifications](Notifications-Product-Guide)**
+* **[📋 Notes for First Meeting with Human Reviewer](https://github.com/neiljaywarner/refuge/blob/main/notes_for_first_meeting_with_human_reviewer.md)**
 
-### 🛠️ Engineering, ADRs & Mentoring
-* **[🧭 UX Evaluation & ADRs (0001–0009)](UX-Evaluation-and-ADRs)**
-* **[⚖️ Serverpod → Appwrite + Firebase Hybrid Grading (ADR-0009)](Backend-Migration-Strategy-Serverpod-Appwrite-Firebase)**
-* **[🔄 Appwrite vs. Serverpod Evaluation](Migrate-to-Appwrite-Evaluation)**
-* **[📸 Plan for Videos & Screenshots](Plan-for-Videos-and-Screenshots)**
-* **[🎓 Apprentice & Token Guide](Apprentice-and-Token-Optimization-Guide)**
-* **[🤝 Contributor Guide](Contributor-Guide)**
-* **[🧪 QA & Beta Testing Guide](QA-and-Beta-Testing-Guide)**
-* **[🏗️ Architecture Deep Dive](Serverpod-Architecture-Deep-Dive)**
+### 🛠️ Engineering, Architecture & Mentoring
+* **[🧭 Architecture Overview & ADRs (0001–0010)](UX-Evaluation-and-ADRs)**
+* **[🐛 Bug Reporting & In-App Feedback SDK Evaluation](Bug-Reporting-SDKs-Evaluation)**
+* **[🎨 Circle Post Creation Pattern & Calm Improvements](Circle-Post-Creation-Pattern-Improvement)**
+* **[⚙️ Deep Technical Breakdown: Android APK vs. Web PWA](Android-APK-vs-Web-PWA-Details)**
+* **[⚖️ Backend Strategy: Appwrite Core + Firebase Edge (ADR-0009)](Backend-Migration-Strategy-Serverpod-Appwrite-Firebase)**
+* **[🔌 Serverpod Deprecation & $0/Mo Teardown Guide](Serverpod-Deprecation-and-Teardown-Guide)**
+* **[🔔 Calm Notifications Architecture (ADR-0010)](ADR-0010-Notifications-Local-Awesome-vs-FCM)**
+* **[🔔 Notifications Technical Architecture & State](Notifications-Technical-Architecture)**
+* **[🗄️ Backend & Database Architecture](Backend-and-Database-Architecture)**
+* **[📡 Dual Observability, Analytics & Crash Reporting](Observability-Crashlytics-Analytics-and-Diagnostics)**
+* **[🧪 QA, Device Driving & Beta Testing](QA-and-Beta-Testing-Guide)**
+* **[📱 Real Device Driving & Maestro Automation](https://github.com/neiljaywarner/refuge/blob/main/docs/real_device_driving_and_automation.md)**
+* **[📋 Comprehensive Test Cases & QA Matrix](Test-Cases)**
+* **[🧪 Firebase Test Lab & Patrol Integration Guide](Firebase-Test-Lab-and-Patrol-Guide)**
+* **[🤝 Contributor & Worktree Workflow](Contributor-Guide)**
+* **[🤖 Local LLMs & Token Quota Preservation Strategy](Local-LLMs-and-Token-Quota-Preservation)**
+* **[🎓 Apprentice, Mentee & Token Optimization Guide](Apprentice-and-Token-Optimization-Guide)**
+* **[📿 Agent Harness 2.0 & Token Quota Preservation](Agent-Harness-and-Token-Orchestration)**
+* **[🎓 Engineering Lessons Learned & Accomplishments](Engineering-Lessons-Learned-and-Accomplishments)**
+* **[💬 Threaded Comments & Nested Discussion Architecture](Threaded-Comments-and-Discussion-Architecture)**
+* **[🛠️ Refuge CLI Developer Tool](Refuge-CLI)**
 * **[🏆 Engineering Showcase](Resume-and-Engineering-Showcase)**
+
+### 🏛️ Historical Archives & Early Prototypes
+* **[📜 Early Fellowship Rooms (Prototype 1)](User-Journeys-and-Fellowship-Rooms)**
+* **[📜 Early Calm-Tech Standard (Prototype 1)](Product-Vision-and-Calm-Tech)**
+* **[📜 Dual Pixel Hardware LTE Demo (Serverpod Hackathon)](Dual-Pixel-Cloud-Demo)**
+* **[📜 Serverpod Architecture Deep Dive](Serverpod-Architecture-Deep-Dive)**
+* **[📜 Appwrite vs. Serverpod Initial Evaluation](Migrate-to-Appwrite-Evaluation)**
+* **[📜 Screenshot & Video Planning Document](Plan-for-Videos-and-Screenshots)**

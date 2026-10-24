@@ -1,36 +1,62 @@
-# 🌱 Welcome to the Belong on the Spectrum & Refuge Wiki
+# Welcome to Belong on the Spectrum
 
-**Belong on the Spectrum** ([belongonthespectrum.com](https://www.belongonthespectrum.com/), partnered with [DFW Church](https://dfwchurch.org)) is a calm, sensory-safe digital community built with and for autistic and neurodivergent adults, friends, and families.
+**Belong on the Spectrum** is a calm, sensory-safe online community for autistic and neurodivergent adults, friends, families, and the people who care with them. We partner with [DFW Church](https://dfwchurch.org).
 
----
-
-## 🤝 Wondering How You Can Help Tonight? (Start Here — Zero Tech Skills Needed!)
-
-👉 **[Read: How You Can Help & Copy-Paste Message for Our Current Circle App](How-You-Can-Help-Volunteer-Guide)**
-
-Whether you have **1 minute** to upvote your favorite upcoming features in the app, **3 minutes** to test adding the app to your phone's Home Screen, or **5 minutes** to post a warm "Hello" during our October 24–31 transition week, your voice shapes our new home!
+**Open Belong:** [belongonthespectrum.web.app](https://belongonthespectrum.web.app)  
+**Our website:** [belongonthespectrum.com](https://www.belongonthespectrum.com/)
 
 ---
 
-## 🧭 Quick Navigation for Community Members & Organizers
+## This week (October 24–31)
 
-| Guide | Who It's For | What You'll Learn |
-| :--- | :--- | :--- |
-| **[🤝 How You Can Help (Volunteer Guide & Circle Copy/Paste)](How-You-Can-Help-Volunteer-Guide)** | **Everyone** (Members, Welcomers, Organizers) | Ready-to-copy message for our current Circle app + 5 easy ways to help this week without writing a line of code. |
-| **[📅 October 31st Circle.so Cutover Plan & 7-Day Overlap](Non-Technical-Roadmap-to-Oct-31)** | **Non-Technical Organizers & Leaders** | How we save **~$1,000+/year** over [Circle.so Pricing](https://circle.so/pricing), why we launch by **Oct 24** for a calm 7-day overlap before **Oct 31**, and what works on Day 1. |
-| **[📱 PWA Guide: Install on Your Phone & Store Timeline](PWA-Guide-for-Members-and-Organizers)** | **Members & Organizers** | Step-by-step instructions to add Belong to your iPhone/Android Home Screen today + why we can stay on PWA for months before needing Apple/Google stores. |
-| **[🎛️ Organizer Control Without Coding (Remote Config)](Organizer-Remote-Config-Guide)** | **Community Organizers** | How to update welcome banners and feature toggles instantly using [Firebase Remote Config](https://firebase.google.com/products/remote-config) ([Watch 3-Min Video](https://www.youtube.com/watch?v=_CXXVFPO6f0)). |
-| **[🏘️ Belong Community Spaces & Guidelines](Belong-Community-Guide)** | **All Community Members** | Tour of our 6 calm spaces (*Say Hello*, *Geek Out!*, *Sensory-Friendly Living*, *Faith & Spectrum*, *Prayer & Encouragement*, and *Advocacy*). |
-| **[🌿 Calm Technology & Sensory Safety](Calm-Tech-and-Accessibility)** | **Members & Designers** | Why Belong has zero autoplay video, predictable navigation, literal feedback cards, and neurodivergent-affirming design. |
+We are gently moving from Circle into Belong. Both places stay open through **October 31**, so there is no rush. Take your time.
+
+**[How you can help](How-You-Can-Help-Volunteer-Guide)** is the short page for this week. It includes what to try, what to look for, iPhone and Android home-screen steps, and a message you can paste into Circle.
+
+### Three easy ways to help
+
+1. **Open Belong** and tap **Vote & Feedback**. Then tap **Vote on Features** and press the thumb next to what matters to you.
+2. **Share feedback** in that same place. The choices say what they mean: **Works Great**, **Idea / Tweak**, or **Bug / Confusing**.
+3. **Say hello** in **Start Here** so the rooms feel warm, not empty.
 
 ---
 
-## 🛠️ Engineering, Architecture Decision Records (ADRs) & Student Mentoring
+## Guides for members and organizers
 
-| Technical Resource | Summary |
-| :--- | :--- |
-| **[🧭 UX Evaluation & Architecture Decision Records (ADRs 0001–0008)](UX-Evaluation-and-ADRs)** | Full index of our timestamped ADRs + our UX evaluation simplifying Selah's feedback system into **Literal 3-Intent Cards + 1-Tap WIP Feature Voting** (with backport notes for Selah). |
-| **[⚖️ Backend Evaluation: Serverpod + Firebase vs. Appwrite (`appwrite.io`)](Migrate-to-Appwrite-Evaluation)** | Honest **37signals "Getting Real"** evaluation grading the likelihood (**85% right after `v1.0`**) of migrating to Appwrite for $0/mo hosting, turnkey Google/Apple OAuth, FCM, and Realtime. |
-| **[🎓 Apprentice, Mentee & Free-Tier Token Optimization Guide](Apprentice-and-Token-Optimization-Guide)** | How students and mentees use `hooks_riverpod`, CodeWithAndrea architecture, git worktrees, BDD, and smart AI model routing without burning LLM token quotas. |
-| **[🤝 Contributor Guide & Ticket-Driven Workflow](Contributor-Guide)** | How to pick an issue, spin up a worktree branch, run tests locally, and open a clean Pull Request. |
-| **[🧪 QA, BDD & Beta Testing Guide](QA-and-Beta-Testing-Guide)** | How we verify every release with Gherkin BDD widget tests, Marionette MCP, and Patrol MCP. |
+| Guide | Who it is for | What you will find |
+| --- | --- | --- |
+| **[How you can help](How-You-Can-Help-Volunteer-Guide)** | Everyone | The easy start for this week, including testing and putting Belong on your phone |
+| **[What to look for](How-You-Can-Help-Volunteer-Guide#what-to-look-for)** | Willing helpers | Calm feel, contrast, labels, voting, feedback, and whether the rooms feel warm |
+| **[Put Belong on your phone](How-You-Can-Help-Volunteer-Guide#put-belong-on-your-phone)** | Anyone with a phone | iPhone (Safari) and Android (Chrome) steps, with Android pictures |
+| **[Plan through October 31](Non-Technical-Roadmap-to-Oct-31)** | Organizers and leaders | Why we are moving, the calm overlap week, and what is ready when |
+| **[Why we are not in the app stores yet](Why-No-App-Store-App)** | Members and leaders | Plain answers about stores, passwords, and using Belong from the web |
+| **[Update the welcome message](Organizer-Remote-Config-Guide)** | Organizers | Change the message at the top of Belong from a web page |
+| **[Bring past posts over](Circle-CSV-Migration-Guide)** | Organizers and helpers | How introductions and history move from Circle into Belong |
+| **[Our community spaces](Belong-Community-Guide)** | Everyone | The rooms you will see, and how we treat one another |
+| **[Calm design and sensory comfort](Calm-Tech-and-Accessibility)** | Members and designers | Why Belong stays quiet: no autoplay, no surprise pop-ups, clear labels |
+| **[Gentle notifications](Notifications-Product-Guide)** | Members and leaders | Quiet hours and unhurried alerts |
+| **[Questions for members and leaders](Questions-for-Product-Users-and-Alpha-Testers)** | Leaders and early visitors | Questions we are still talking through together |
+
+---
+
+## Rooms you will see
+
+These match the rooms from Circle:
+
+**Start Here & Introduce Yourself**, **Announcements**, **General Chat**, **Memes**, **Online Resources / Videos**, **Actually Autistic Chat**, **Friends Chat**, and **Family Chat**.
+
+You will also find **Members**, **Saved for Later** (private bookmarks), and a link to **DFW Church**. A few items, including **Actually Autistic Events**, still say they are coming later. The tour is on **[Our community spaces](Belong-Community-Guide)**.
+
+---
+
+## What Belong tries to feel like
+
+- You can choose a calmer look: **Clean Slate**, **Sage Botanical**, **Monastic Dark**, or **High Contrast**. The menu shortens these to **Clean**, **Sage**, **Dark**, and **Contrast**.
+- When you write, you can say what you need up front. **Comfort Only** means company, not advice.
+- Care responses are words such as **Praying** and **Support**. They are not a popularity score.
+
+---
+
+## Need a person?
+
+Tap **Share Feedback** inside Belong, or message an organizer in Circle.
