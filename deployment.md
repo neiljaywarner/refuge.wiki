@@ -11,12 +11,12 @@ Checked against `origin/main` for the overlap week. This section does not record
 
 - **Posts.** Serverpod is still the default post backend. Cloud Firestore is still the second copy. Appwrite has not replaced either. Appwrite is on `main` ([PR #412](https://github.com/neiljaywarner/refuge/pull/412), `fc71fd4`) and stays off unless both `APPWRITE_ENDPOINT` and `APPWRITE_PROJECT_ID` are set. [#384](https://github.com/neiljaywarner/refuge/issues/384) is not closed.
 - **Android debug compile.** `android/app/build.gradle.kts` on `main` sets `jvmTarget` to `org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17`. That change is on `main` via [PR #413](https://github.com/neiljaywarner/refuge/pull/413). This note does not record a new debug build from the docs pass.
-- **PostHog.** A smoke event was ingested. The app does not send product events unless `POSTHOG_KEY` or `POSTHOG_BELONG_PROJECT_TOKEN` is passed at build time. [Issue #410](https://github.com/neiljaywarner/refuge/issues/410) tracks that. Product conversion analytics are not live.
+- **PostHog and Aptabase.** Debug, release, and web build paths forward `POSTHOG_KEY` and `APTABASE_KEY` from the environment or GitHub Actions secrets. Tokens are not committed. [Issue #410](https://github.com/neiljaywarner/refuge/issues/410) is the ingest check. Session replay stays off until [#367](https://github.com/neiljaywarner/refuge/issues/367).
 - **Feedback drawings.** Notes are saved in Firestore member_feedback with a clipboard handoff for organizers. The sheet does not say a note was filed on belong_feedback. The app does not embed an API token and does not create a GitHub issue by itself. Drawings stay with the note and are not presented as https://storage.belongonthespectrum.com uploads. [Issue #407](https://github.com/neiljaywarner/refuge/issues/407) is open.
 - **Notifications.** The in-app bell exists. The launcher-dot MethodChannel (`com.belongonthespectrum.sanctuary/badge`) has no native handler. FCM permission requests set `badge: false`. [Issue #411](https://github.com/neiljaywarner/refuge/issues/411) is the test matrix and is not closed. Launcher badges and calm FCM are not fully verified on device.
 - **Package name.** The Flutter package is still `refuge4serverpod`. Rename [Issue #233](https://github.com/neiljaywarner/refuge/issues/233) is not done.
 
-See also [`DEPLOYMENT.md`](https://github.com/neiljaywarner/refuge/blob/main/DEPLOYMENT.md).
+See also [`DEPLOYMENT.md`](https://github.com/neiljaywarner/refuge/blob/main/DEPLOYMENT.md) and the [CI/CD FAQ](CI-CD-FAQ).
 
 ---
 
@@ -49,11 +49,26 @@ flowchart TD
 
 To ensure development, automated test suites, and CI/CD runs **never pollute production community reflections or notification streams**, the codebase strictly enforces flavor separation via `--dart-define=FLAVOR=...`:
 
-| Flavor | Environment | Database Collection | Serverpod URL | Target Audience |
-| :--- | :--- | :--- | :--- | :--- |
-| **`dev`** | Development & CI | `reflections_dev` | `https://refuge4serverpod.api.serverpod.space/` (or local `http://10.0.2.2:8080/`) | Automated BDD tests, local emulators, continuous integration |
-| **`stg`** | Staging | `reflections_stg` | Staging cluster | Pre-release rehearsal |
-| **`prod`** | Production | `reflections` | `https://refuge4serverpod.api.serverpod.space/` | Real community members & churches |
+| Flavor | Environment | Web app (Firebase Hosting) | Database Collection | Serverpod URL | Target Audience |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`dev`** | Development & CI | `https://dev-belongonthespectrum.web.app/` | `reflections_dev` | `https://refuge4serverpod.api.serverpod.space/` (or local `http://10.0.2.2:8080/`) | Automated BDD tests, local emulators, continuous integration |
+| **`prod`** | Production | `https://belongonthespectrum.web.app/` | `reflections` | `https://refuge4serverpod.api.serverpod.space/` | Real community members & churches |
+
+`stg` / `qa` remain enum hooks only ([#40](https://github.com/neiljaywarner/refuge/issues/40)); they are not deployed yet. The marketing site `https://www.belongonthespectrum.com/` is separate from the Flutter web app origin.
+
+### Where `dev` fits (and where it does not)
+
+One Firebase project (`belongonthespectrum`) hosts two sites. Auth and Firestore are shared. The app sends dev posts to `reflections_dev` and prod posts to `reflections`. A second Firebase project is the later step if dev must not share Auth users with prod.
+
+| Destination | Command | Build | URL |
+| :--- | :--- | :--- | :--- |
+| Stable **dev** site | `dart run tool/deploy_dev_web.dart` | `lib/main_dev.dart`, `FLAVOR=dev` | `https://dev-belongonthespectrum.web.app/` |
+| Release **preview channel** | `dart run tool/deploy_release.dart --version vX.Y.Z` | `lib/main_prod.dart`, `FLAVOR=prod` | `https://belongonthespectrum--<channel>.web.app` (expires) |
+| **Production** | same command with `--prod` | same prod build | `https://belongonthespectrum.web.app/` |
+
+Preview channels are short-lived release candidates on the prod site. They are not the dev site. `--prod` deploys `firebase.json` only. `tool/deploy_dev_web.dart` deploys `firebase.dev.json` and refuses `--prod`. The configs stay split so a missing dev site cannot break `firebase deploy --only hosting`.
+
+The dev site id does not exist until someone who is logged into Firebase runs `dart run tool/deploy_dev_web.dart --create-site` once. Until then the URL is Firebase's "Site Not Found" page.
 
 ### Running with Explicit Flavors
 ```bash
@@ -85,6 +100,46 @@ dart run tool/deploy_release.dart --version v0.8.0-alpha \
   --highlights-file docs/release_highlights/v0.8.0-alpha.md
 ```
 
+### Build identity
+
+Every web and APK build this script compiles is stamped with three compile-time defines. The About Belong dialog reads them with `String.fromEnvironment` and shows the same values that were written into `build/web/version.json`.
+
+| Define | Value | About dialog |
+| :--- | :--- | :--- |
+| `GIT_COMMIT_SHA` | Full 40-character hex from `git rev-parse HEAD` | Git commit, plus `https://github.com/neiljaywarner/refuge/commit/<sha>` |
+| `BUILD_TIME_MS` | UTC Unix epoch milliseconds, captured once before `flutter build` | Build time, as ISO-8601 UTC and the same millisecond count |
+| `RELEASE_TAG` | The `--version` flag (for example `v0.9.1`) | Release, when the define is non-empty |
+
+`build/web/version.json` keeps its existing `version`, `build_number`, and `release_tag` fields and adds:
+
+| Field | Example |
+| :--- | :--- |
+| `git_sha` | `0123456789abcdef0123456789abcdef01234567` |
+| `build_time_ms` | `1792881722123` |
+| `build_time_utc` | `2026-10-24T22:42:02.123Z` |
+
+`--github-release` publishes those notes, so the GitHub tag's release body includes the SHA and the commit URL. The tag name stays the `--version` value.
+
+`--skip-build` reuses artifacts already in `build/web` or `build/app`. It does not bake new defines into that binary and does not rewrite `version.json`.
+
+A local `flutter run` that does not pass the defines shows Git commit `unknown`, build time `unknown`, and source `dev`. The app does not invent a SHA.
+
+CI can pass the same three defines. This repository does not add a GitHub Actions deploy workflow here.
+
+```bash
+flutter build web --release \
+  -t lib/main_prod.dart \
+  --dart-define=FLAVOR=prod \
+  --dart-define=GIT_COMMIT_SHA="$GIT_COMMIT_SHA" \
+  --dart-define=BUILD_TIME_MS="$BUILD_TIME_MS" \
+  --dart-define=RELEASE_TAG="$RELEASE_TAG" \
+  --dart-define=APTABASE_KEY="$APTABASE_KEY" \
+  --dart-define=POSTHOG_KEY="$POSTHOG_KEY" \
+  --dart-define=POSTHOG_HOST=https://us.i.posthog.com
+```
+
+`tool/deploy_release.dart` reads `APTABASE_KEY` / `APTABASE_BELONG_KEY` and `POSTHOG_KEY` / `POSTHOG_BELONG_PROJECT_TOKEN` from the process environment. Missing keys keep analytics in mock mode and are not printed.
+
 ---
 
 ## ⚙️ 4. CLI Flags & Options Reference
@@ -93,14 +148,14 @@ dart run tool/deploy_release.dart --version v0.8.0-alpha \
 | :--- | :--- | :--- |
 | `--version` | **Required** | Release tag / version string (e.g. `v0.8.0-alpha`) |
 | `--channel` | `version` (dots→dashes) | Firebase Hosting preview channel name (e.g. `v0-8-0-alpha`) |
-| `--prod` | `false` | Deploys directly to live production (`https://belongonthespectrum.web.app`) |
+| `--prod` | `false` | Deploys `firebase.json` to live production (`https://belongonthespectrum.web.app`). Does not read `firebase.dev.json`. |
 | `--github-release` | `false` | Automatically creates/updates the official GitHub Release with changelog |
 | `--distribute-android` | `false` | Builds release APK and uploads to Firebase App Distribution |
 | `--android-app-id` | Auto-detected | Firebase Android App ID (`$FIREBASE_ANDROID_APP_ID`) |
 | `--groups` | `pre-alpha-testers` | Tester group aliases in Firebase Console |
 | `--highlights-file` | `none` | Path to custom markdown highlights prepended to release notes |
 | `--attach` | `none` | Repeatable file path(s) to attach to GitHub Release (e.g. screenshots/videos) |
-| `--skip-build` | `false` | Skips build step, deploying existing artifacts in `build/web` or `build/app` |
+| `--skip-build` | `false` | Skips the Flutter build and does not re-stamp dart-defines. Deploys existing artifacts in `build/web` or `build/app` |
 | `--dry-run` | `false` | Previews release notes and actions without executing builds or deploys |
 
 ---

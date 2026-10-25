@@ -11,6 +11,7 @@
 * **[📣 Update the Welcome Message](Organizer-Remote-Config-Guide)**
 * **[📥 Bring Past Posts Over](Circle-CSV-Migration-Guide)**
 * **[🧪 Longer Testing Checklist](Manual-Testing-and-UAT-Flows)**
+* **[👤 Dev example accounts (David M. & Sarah K.)](Dev-Example-Accounts)**
 * **[🌿 Calm Design and Sensory Comfort](Calm-Tech-and-Accessibility)**
 * **[🌸 Gentle Notifications](Notifications-Product-Guide)**
 * **[📋 Notes for First Meeting with Human Reviewer](https://github.com/neiljaywarner/refuge/blob/main/notes_for_first_meeting_with_human_reviewer.md)**
@@ -21,13 +22,14 @@
 * **[🎨 Circle Post Creation Pattern & Calm Improvements](Circle-Post-Creation-Pattern-Improvement)**
 * **[⚙️ Deep Technical Breakdown: Android APK vs. Web PWA](Android-APK-vs-Web-PWA-Details)**
 * **[⚖️ Backend Strategy: Appwrite Core + Firebase Edge (ADR-0009)](Backend-Migration-Strategy-Serverpod-Appwrite-Firebase)**
+* **[🗄️ One Database Plus a Backup (ADR-0011)](Reflection-Redundancy-and-Backup)**
 * **[🔌 Serverpod Deprecation & $0/Mo Teardown Guide](Serverpod-Deprecation-and-Teardown-Guide)**
 * **[🔔 Calm Notifications Architecture (ADR-0010)](ADR-0010-Notifications-Local-Awesome-vs-FCM)**
-* **[💬 Direct Message Alerts (ADR-0012)](ADR-0012-Direct-Message-Alerts)**
 * **[🔔 Notifications Technical Architecture & State](Notifications-Technical-Architecture)**
 * **[🗄️ Backend & Database Architecture](Backend-and-Database-Architecture)**
 * **[📡 Dual Observability, Analytics & Crash Reporting](Observability-Crashlytics-Analytics-and-Diagnostics)**
 * **[🧪 QA, Device Driving & Beta Testing](QA-and-Beta-Testing-Guide)**
+* **[🎥 Maestro UI Tests](Maestro-UI-Tests)**
 * **[📱 Real Device Driving & Maestro Automation](https://github.com/neiljaywarner/refuge/blob/main/docs/real_device_driving_and_automation.md)**
 * **[📋 Comprehensive Test Cases & QA Matrix](Test-Cases)**
 * **[🧪 Firebase Test Lab & Patrol Integration Guide](Firebase-Test-Lab-and-Patrol-Guide)**
@@ -38,6 +40,7 @@
 * **[🎓 Engineering Lessons Learned & Accomplishments](Engineering-Lessons-Learned-and-Accomplishments)**
 * **[💬 Threaded Comments & Nested Discussion Architecture](Threaded-Comments-and-Discussion-Architecture)**
 * **[🛠️ Refuge CLI Developer Tool](Refuge-CLI)**
+* **[🧪 CI/CD FAQ and Troubleshooting](CI-CD-FAQ)**
 * **[🏆 Engineering Showcase](Resume-and-Engineering-Showcase)**
 
 ### 🏛️ Historical Archives & Early Prototypes
