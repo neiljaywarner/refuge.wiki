@@ -23,6 +23,7 @@
 * **[⚖️ Backend Strategy: Appwrite Core + Firebase Edge (ADR-0009)](Backend-Migration-Strategy-Serverpod-Appwrite-Firebase)**
 * **[🔌 Serverpod Deprecation & $0/Mo Teardown Guide](Serverpod-Deprecation-and-Teardown-Guide)**
 * **[🔔 Calm Notifications Architecture (ADR-0010)](ADR-0010-Notifications-Local-Awesome-vs-FCM)**
+* **[💬 Direct Message Alerts (ADR-0012)](ADR-0012-Direct-Message-Alerts)**
 * **[🔔 Notifications Technical Architecture & State](Notifications-Technical-Architecture)**
 * **[🗄️ Backend & Database Architecture](Backend-and-Database-Architecture)**
 * **[📡 Dual Observability, Analytics & Crash Reporting](Observability-Crashlytics-Analytics-and-Diagnostics)**
