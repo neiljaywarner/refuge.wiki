@@ -2,20 +2,22 @@
 
 You do not need special skills. If you can open a link, look around, and say how it felt, you can help.
 
-This week, **October 24–31**, Circle and Belong both stay open. Go at your own pace.
+Belong is open. Go at your own pace.
 
-**Open Belong:** [belongonthespectrum.web.app](https://belongonthespectrum.web.app)
+**Open Belong:** [belongonthespectrum.web.app](https://belongonthespectrum.web.app/)  
+**Try newer work:** [dev-belongonthespectrum.web.app](https://dev-belongonthespectrum.web.app/)
 
-A longer schedule for leaders is on **[Plan through October 31](Non-Technical-Roadmap-to-Oct-31)**. The rooms are described on **[Our community spaces](Belong-Community-Guide)**.
+[onthespectrum.web.app](https://onthespectrum.web.app/) is not a Belong site. The short list still open for leaders is **[After October 31 — solid 1.0](Non-Technical-Roadmap-to-Oct-31)**. The rooms are described on **[Our community spaces](Belong-Community-Guide)**.
 
 ---
 
 ## Start here (about 10 minutes, or just one part)
 
 1. Open [belongonthespectrum.web.app](https://belongonthespectrum.web.app) on your phone or computer.
-2. Look around. Tap **Spaces** and open a room you already know, such as **General Chat** or **Start Here**.
-3. Tap **Vote & Feedback** (it sits near **Feed** and **Spaces**).
-4. If you want, say hello in **Start Here & Introduce Yourself**.
+2. **Sign in or register.** Belong is **members-only**: tap **Sign In** or **Register**, then complete **email verification** when the app asks (check your inbox for the link). You need a verified member account before **Spaces**, posting, or messages open.
+3. Look around. Tap **Spaces** and open a room you already know, such as **General Chat** or **Start Here**.
+4. Tap **Vote & Feedback** (it sits near **Feed** and **Spaces**).
+5. If you want, say hello in **Start Here & Introduce Yourself**.
 
 Then use **[What to look for](#what-to-look-for)** below. You can do one section and stop. That is enough.
 
@@ -28,10 +30,10 @@ Copy everything in the box. It already includes the Belong link.
 ```markdown
 👋 Hey Belong family!
 
-Before October 31, we are gently moving from Circle into Belong on the Spectrum. Both places stay open through October 31. There is no rush.
+Belong on the Spectrum is open. Take your time.
 
 Open Belong here:
-https://belongonthespectrum.web.app
+https://belongonthespectrum.web.app/
 
 Our website:
 https://www.belongonthespectrum.com/
@@ -47,7 +49,7 @@ Three easy ways to help (about 2 minutes):
 
 You can also put Belong on your iPhone or Android home screen. Steps for both are in the "How you can help" guide.
 
-Reply here if you would like to welcome people this week.
+Reply here if you would like to welcome people.
 ```
 
 ---
@@ -107,7 +109,11 @@ The bar at the bottom says **Home**, **Notifications**, **Messages**, and **Sear
 
 ## Put Belong on your phone
 
-Belong is not in the app stores yet. You can still keep it on your home screen, next to your other apps. It opens without the browser address bar. More of the "why" is on **[Why we are not in the app stores yet](Why-No-App-Store-App)**.
+The full page, with the Android app, the pending stores, and the website steps, is **[Get Belong on your phone](Get-Belong-on-Your-Phone)**. The same guide is inside Belong under **Spaces → Links**.
+
+If you have an Android phone, install the Android app. GIF search and message alerts work better there. The steps below put the **website** on your home screen. On Android, you only need the website steps if you are testing the website. On an iPhone, the website steps are the way to use Belong today, because the App Store and TestFlight are still pending.
+
+More of the "why" is on **[Why we are not in the app stores yet](Why-No-App-Store-App)**.
 
 Use the phone's own browser for these steps. On iPhone, that is **Safari**. On Android, that is **Chrome**.
 
@@ -158,7 +164,7 @@ On a computer, open Belong in Chrome, Edge, or Safari. Look for an install icon 
 
 ## If something feels off
 
-Use **Bug / Confusing** or **Idea / Tweak** inside **Vote & Feedback**. Or message an organizer in Circle.
+Use **Bug / Confusing** or **Idea / Tweak** inside **Vote & Feedback**. Use in-app Vote & Feedback only.
 
 You can stop after one try. Thank you for helping the rooms feel like a place to land.
 

@@ -1,76 +1,201 @@
 # 🧪 Firebase Test Lab & Patrol Integration Guide (`Firebase-Test-Lab-and-Patrol-Guide`)
 
-> **Related Issue**: [Issue #136](https://github.com/neiljaywarner/refuge/issues/136)  
-> **Related Runner**: [`tool/run_firebase_test_lab.dart`](https://github.com/neiljaywarner/refuge/blob/main/tool/run_firebase_test_lab.dart) & [`tool/run_firebase_test_lab.sh`](https://github.com/neiljaywarner/refuge/blob/main/tool/run_firebase_test_lab.sh)  
-> **Test Target**: [`integration_test/patrol_hello_world_test.dart`](https://github.com/neiljaywarner/refuge/blob/main/integration_test/patrol_hello_world_test.dart)  
-> **Firebase Console**: [`https://console.firebase.google.com/project/belongonthespectrum/testlab`](https://console.firebase.google.com/project/belongonthespectrum/testlab)
+> **Related Issues**: [#136](https://github.com/neiljaywarner/refuge/issues/136), [#572](https://github.com/neiljaywarner/refuge/issues/572), [#573](https://github.com/neiljaywarner/refuge/issues/573), [#649](https://github.com/neiljaywarner/refuge/issues/649)  
+> **Runner**: [`tool/run_firebase_test_lab.dart`](https://github.com/neiljaywarner/refuge/blob/main/tool/run_firebase_test_lab.dart)  
+> **Workflow**: [`.github/workflows/firebase-test-lab-daily.yml`](https://github.com/neiljaywarner/refuge/blob/main/.github/workflows/firebase-test-lab-daily.yml)  
+> **Firebase Console**: [belongonthespectrum Test Lab](https://console.firebase.google.com/project/belongonthespectrum/testlab)  
+> **Cloud IAM**: [belongonthespectrum IAM](https://console.cloud.google.com/iam-admin/iam?project=belongonthespectrum)
 
 ---
 
-## 🧭 Why Run on Firebase Test Lab?
+## Dev-only safety
 
-While local testing on the physical **Google Pixel 9a** and **Android Emulator (`emulator-5554`)** provides rapid inner-loop developer feedback, **Firebase Test Lab** provides:
-1. **Diverse Device Matrix**: Automated testing across multiple Android API levels (Android 12, 13, 14, 15) and form factors (Pixel 7, Samsung Galaxy, tablets) without owning physical hardware.
-2. **Video & Performance Recordings**: Every test execution automatically captures screen video, CPU/memory profiles, and logcat output in the Firebase Console.
-3. **Release Packaging Gate**: Confirms that release/debug ProGuard rules, R8 shrinking, and Android Gradle dependencies compile cleanly.
+Every Test Lab build uses:
+
+- Patrol `build android -t` the integration_test target (not `lib/main_dev.dart`)
+- `--dart-define=FLAVOR=dev`
+- `--dart-define=ENABLE_SERVERPOD=false`
+- Package `com.belongonthespectrum.refuge.dev` only (upload refused otherwise)
+
+Do not upload `com.belongonthespectrum.refuge` or prod hosting.
 
 ---
 
-## 🏗️ Architecture: How Patrol Runs on Firebase Test Lab
+## Patrol native tests (LeanCode)
 
-Unlike traditional Flutter driver tests that require a host computer tethered via ADB, **Patrol** compiles into standard native Android **Instrumentation APKs**:
+Install the CLI ([Patrol setup](https://patrol.leancode.co/documentation/native/setup)):
 
-```mermaid
-flowchart TD
-    A["Patrol Test File\n(integration_test/patrol_hello_world_test.dart)"] --> B["Gradle Build Step\n(./gradlew app:assembleDebug app:assembleDebugAndroidTest)"]
-    B --> C["1. Application APK\n(build/app/outputs/apk/debug/app-debug.apk)"]
-    B --> D["2. Test Instrumentation APK\n(build/.../app-debug-androidTest.apk)"]
-    C --> E["Firebase Test Lab Cloud Engine\n(gcloud firebase test android run)"]
-    D --> E
-    E --> F["Device Matrix: Google Pixel 7 (Android 13)\n(model=panther,version=33)"]
-    F --> G["Firebase Console Video & Logcat Results\n(console.firebase.google.com/.../testlab)"]
+```bash
+dart pub global activate patrol_cli
+patrol doctor
 ```
 
-1. **Application APK (`app-debug.apk`)**: The compiled Flutter application with all assets, icons, and Riverpod providers.
-2. **Instrumentation APK (`app-debug-androidTest.apk`)**: Native Android test runner APK containing the JUnit / Patrol test runner that drives the application internally.
+Read-only FTL targets under `integration_test/`:
+
+| File | What it proves |
+| --- | --- |
+| `patrol_ftl_home_shell_test.dart` | Home branding, tone filters, bottom nav, Vote & Feedback (no taps that post or sign in) |
+| `patrol_ftl_bottom_nav_readonly_test.dart` | Bottom nav semantics keys switch Search / Notifications / Home |
+| `patrol_ftl_native_resume_test.dart` | Native `pressHome` + `openApp` for the `.dev` package ([native overview](https://patrol.leancode.co/documentation/native/overview)) |
+| `patrol_ftl_attach_media_test.dart` | Attach media sheet: HTTP GIF search double (Powered by GIPHY, no publish) and native Open Giphy stub (no live key, no SDK dialog). Dev APK only. |
+| `patrol_hello_world_test.dart` | Legacy alias of the home-shell smoke |
+
+Local device (not Test Lab):
+
+```bash
+patrol test -t integration_test/patrol_ftl_home_shell_test.dart \
+  --dart-define=FLAVOR=dev \
+  --dart-define=ENABLE_SERVERPOD=false
+```
+
+`integration_test/test_bundle.dart` is generated by Patrol; do not commit it.
+
+Native Android discovery lives in `android/app/src/androidTest/.../MainActivityTest.java` and `testInstrumentationRunner` `pl.leancode.patrol.PatrolJUnitRunner`. That one host serves every `integration_test/patrol_ftl_*.dart` file. Without it, `assembleDebugAndroidTest` emits an empty test APK and Test Lab reports success with zero tests.
+
+GitHub Actions installs `patrol_cli` **4.8.0** (the CLI that matches `patrol` 4.10) and builds with `patrol build android`. That is the same pair a local `patrol test` uses: a generated test bundle plus matching app and test server ports. Do not pass `--flavor`. This project has no `assembleDevDebug`; `FLAVOR=dev` is a dart-define, and the debug package stays `com.belongonthespectrum.refuge.dev`.
+
+A plain `flutter build apk` plus `assembleDebugAndroidTest` does not set those ports. `PatrolJUnitRunner` then waits for an app service that never answers, and Test Lab hits the 10 minute device timeout (matrix [8259225914821074286](https://console.firebase.google.com/project/belongonthespectrum/testlab/histories/bh.cfd6e1e9a2c20747/matrices/8259225914821074286)). The runner refuses that fallback.
+
+`pumpDevReadOnlyHome` leaves a phone-width display alone. Forcing 390×844 at pixel ratio 1 on panther (Pixel 7, about 412 dp) detaches Flutter’s surface: finders still see the tree, the screen stays on Patrol’s first frame, and a tap can land in the GIF search field. That override stays only when the logical width is already at least 768, so a desktop emulator still shows the inline composer (it hides at that width). Panther does not take the override.
+
+The attach-media target does not `waitUntilVisible` on `attached_meme_banner`. On panther that banner is in the tree (amber padding 10,6,10,6) while its center is covered by the IME or sits below the fold, so the hit-test wait times out after the GIF has already attached (matrix run `41350970479`). The test hides the keyboard, scrolls the banner into view, and asserts the exact `Attached:` caption and that the sheet has closed.
+
+That file declares two `patrolTest`s. `PatrolAppService.runDartTest` is one-shot per process: the second native request returns HTTP 500 (`_testExecutionCompleted` already completed) and the Open Giphy case never runs. When the target source contains more than one `patrolTest`, the gcloud invocation adds `--use-orchestrator` and `--environment-variables clearPackageData=true`, matching [Patrol's Test Lab guide](https://patrol.leancode.co/documentation/integrations/firebase-test-lab). Single-test targets, including the daily home-shell smoke, stay on the plain runner.
 
 ---
 
-## 🚀 Running the Test Lab Pipeline
+## Firebase Test Lab pipeline
 
-### 1. Dry Run (Inspect Configuration & Commands)
+### Dry run
+
 ```bash
 dart run tool/run_firebase_test_lab.dart --dry-run
 ```
-Outputs the target test paths, Gradle compilation commands, and exact `gcloud` cloud execution string.
 
-### 2. Full Cloud Test Execution
-When run on a machine with `gcloud` authenticated (`gcloud auth login`):
+Prints `patrol build android …`, badging gate, and `gcloud firebase test android run`.
+
+### Build only (badging gate)
+
+```bash
+dart run tool/run_firebase_test_lab.dart --build-only
+```
+
+Uses `patrol build android`. There is no Gradle fallback: a plain `flutter build apk` omits Patrol's server ports.
+
+### Upload
+
+Requires `gcloud auth login` and project `belongonthespectrum`:
+
 ```bash
 dart run tool/run_firebase_test_lab.dart \
-  --project belongonthespectrum \
-  --target integration_test/patrol_hello_world_test.dart \
-  --device model=panther,version=33,locale=en,orientation=portrait
+  --target integration_test/patrol_ftl_home_shell_test.dart
 ```
 
-Or using the bash wrapper:
+Attach media / Giphy (dev APK, in-memory search double, does not publish):
+
 ```bash
-./tool/run_firebase_test_lab.sh --dry-run
+dart run tool/run_firebase_test_lab.dart \
+  --target integration_test/patrol_ftl_attach_media_test.dart
 ```
 
+The daily workflow's `workflow_dispatch` input `target` accepts that path. The scheduled run stays on the home-shell smoke. Upload is still refused unless badging says `com.belongonthespectrum.refuge.dev`.
+
+Default target is `patrol_ftl_home_shell_test.dart`.
+
+Optional project-owned results bucket (see IAM below):
+
+```bash
+dart run tool/run_firebase_test_lab.dart \
+  --results-bucket belongonthespectrum-ftl-results
+```
+
+`FTL_RESULTS_BUCKET` is the same flag. The daily workflow reads the repository variable of that name.
+
 ---
 
-## 📱 Recommended Device Matrix
+## CI service account
 
-| Device Model | Model ID | Android Version | Form Factor | Tier |
-| :--- | :---: | :---: | :---: | :---: |
-| **Google Pixel 7 (Default)** | `panther` | Android 13 (API 33) | Physical Phone | Standard Cloud Matrix |
-| **Google Pixel 6** | `oriole` | Android 12 (API 32) | Physical Phone | Backward Compatibility |
-| **Pixel Fold** | `felix` | Android 14 (API 34) | Foldable Tablet | Responsive Layout |
+| | |
+| --- | --- |
+| GitHub secret | `FIREBASE_SERVICE_ACCOUNT` (JSON key; same secret as Hosting deploy) |
+| `client_email` | Field inside that JSON. Do not commit the address. |
+| Project | `belongonthespectrum` |
+
+The workflow authenticates with `google-github-actions/auth` and then runs `gcloud firebase test android run`. Code cannot grant these roles. Apply them in [Cloud IAM](https://console.cloud.google.com/iam-admin/iam?project=belongonthespectrum) or with the commands below.
+
+### Upload 403 `storage.objects.create` on `gs://test-lab-*`
+
+`gcloud` uploads the APK to a Firebase-owned `gs://test-lab-*` bucket. [Firebase's results docs](https://firebase.google.com/docs/test-lab/android/analyzing-results) say that default bucket requires **`roles/editor`** on the principal. `roles/cloudtestservice.editor` and `roles/toolresults.editor` are not Cloud IAM role IDs. Firebase Test Lab Admin lists `storage.objects.create`, and that still does not satisfy the default bucket. Set `CLIENT_EMAIL` from the secret. Do not commit it.
+
+```bash
+PROJECT=belongonthespectrum
+MEMBER="serviceAccount:${CLIENT_EMAIL}"
+
+gcloud projects add-iam-policy-binding "$PROJECT" \
+  --member="$MEMBER" \
+  --role="roles/editor"
+
+gcloud projects add-iam-policy-binding "$PROJECT" \
+  --member="$MEMBER" \
+  --role="roles/cloudtestservice.testAdmin"
+
+gcloud services enable testing.googleapis.com toolresults.googleapis.com \
+  --project="$PROJECT"
+```
+
+The Cloud Testing API id is `testing.googleapis.com`. `cloudtesting.googleapis.com` is not a service. `gcloud services enable` then returns `SERVICE_CONFIG_NOT_FOUND_OR_PERMISSION_DENIED` even for a project owner, and the IAM binds above can still have succeeded. List what is already on before enabling:
+
+```bash
+gcloud services list --enabled --project="$PROJECT" \
+  --filter="config.name:(testing.googleapis.com OR toolresults.googleapis.com)"
+```
+
+Console: [IAM](https://console.cloud.google.com/iam-admin/iam?project=belongonthespectrum) → find the `client_email` from the secret → Add another role → **Editor** → Save.
+
+`roles/storage.objectAdmin` on the `gs://test-lab-*` bucket named in the 403 is not part of that documented grant. Use it only if Editor is already on this principal and the bucket policy still denies `storage.objects.create`.
+
+`roles/editor` is broad. It can edit every resource in the project, including Hosting and Storage. Prefer the custom bucket below when that blast radius is too large.
+
+### Custom results bucket (no project Editor)
+
+[IAM permissions reference](https://firebase.google.com/docs/test-lab/android/iam-permissions-reference): a bucket the project owns needs **Firebase Test Lab Admin** (`roles/cloudtestservice.testAdmin`) and **Firebase Analytics Viewer** (`roles/firebase.analyticsViewer`), plus object create on that bucket.
+
+```bash
+PROJECT=belongonthespectrum
+MEMBER="serviceAccount:${CLIENT_EMAIL}"
+BUCKET_NAME=belongonthespectrum-ftl-results
+
+gcloud storage buckets create "gs://${BUCKET_NAME}" \
+  --project="$PROJECT" \
+  --location=US
+
+gcloud storage buckets add-iam-policy-binding "gs://${BUCKET_NAME}" \
+  --member="$MEMBER" \
+  --role="roles/storage.objectAdmin"
+
+gcloud projects add-iam-policy-binding "$PROJECT" \
+  --member="$MEMBER" \
+  --role="roles/cloudtestservice.testAdmin"
+
+gcloud projects add-iam-policy-binding "$PROJECT" \
+  --member="$MEMBER" \
+  --role="roles/firebase.analyticsViewer"
+```
+
+Set GitHub repository variable `FTL_RESULTS_BUCKET` to `belongonthespectrum-ftl-results` (no `gs://` prefix). The daily workflow passes it through. Those Test Lab roles can read objects in other project buckets; see the caution on the Firebase IAM page.
+
+A catalog `403 Not authorized for project` (issue #649) is the Test Lab Admin grant and the two APIs above, not the Storage object create denial.
 
 ---
 
-## 💰 Quotas & Cost Discipline
-* **Spark Plan (Free Tier)**: 5 virtual device test runs / day and 1 physical device test run / day at zero cost.
-* **Blaze Plan**: Inexpensive per-device-minute billing (~$0.01–$0.05 per device minute).
-* **Token & Cost Optimization**: Run fast sub-2-second Gherkin tests (`patrolWidgetTest`) locally on Mac, and reserve Firebase Test Lab for major milestone verification.
+## Device matrix
+
+| Device | Model ID | API |
+| --- | --- | --- |
+| Pixel 7 (default) | `panther` | 33 |
+
+---
+
+## Cost discipline
+
+Use Patrol widget/find smoke tests locally; reserve Test Lab for the `.dev` instrumentation bundle on milestone checks.

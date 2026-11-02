@@ -8,11 +8,11 @@ Parent epic: [#513](https://github.com/neiljaywarner/refuge/issues/513).
 
 | Check | Local hook | Pull request CI | Merge to `main` |
 | --- | --- | --- | --- |
-| `dart format` on staged Dart | pre-commit | files owned by the pipeline, until #519 | |
+| `dart format -l 100` on staged Dart | pre-commit | `lib`, `test`, `tool`, `packages/belong_lints` at 100 columns | |
 | `dart analyze` for Belong lint rules | pre-commit | fails on `no_print_use_app_logger`, `prefer_use_text_editing_controller`, and `dispose_controllers` | |
-| Unit and widget tests | optional, see below | compiling slice, with a 40% line-coverage floor on the lines that slice loads | |
+| Unit and widget tests | optional, see below | manifest in `tool/ci_widget_test_manifest.txt` (81 files on `main` as of Oct 2026), 40% floor on `lcov.info` from that run | |
 | Privacy scan | pre-push | | |
-| Firebase Hosting preview, then production | | | deploy workflow |
+| Firebase Hosting (dev site on `main`; production on release) | | | deploy workflow |
 | Patrol, Maestro, Firebase Test Lab | | | manual or a later workflow |
 | GitHub Release and App Distribution | | | manual, or a deploy `workflow_dispatch` input for Android |
 
@@ -36,15 +36,15 @@ REFUGE_PRE_PUSH_TESTS=1 git push
 
 The floor is 40% line coverage. Very Good Ventures workflows default to 100% and a spell checker. We do not. The goal is to stop large untested drops, not to chase a perfect number.
 
-CI currently runs a compiling slice (`test/core/build`, `test/core/theme`, `test/features/about`, and the coverage-tool test) because `flutter test` of the whole tree fails to compile: `lib/src/home_screen.dart` and `lib/src/features/messages/presentation/calm_notifications_view.dart` are out of date with the widgets they call. The 40% floor applies to the lines that slice loads (about 75% when this landed). It is not a measurement of the whole app. Widen the `flutter test` list in `.github/workflows/ci.yml` once the app compiles again. Integration tests, Patrol, and Maestro stay outside this floor.
+CI runs the largest passing subset of `flutter test` (81 `*_test.dart` files listed in `tool/ci_widget_test_manifest.txt`). The full tree compiles on `main`, but some cases in other files still fail (Patrol/BDD/UI drift). The widened manifest run records line coverage in `coverage/lcov.info` from those tests. Integration tests, Patrol, and Maestro stay outside this floor. Shrink or grow the manifest in a reviewed pull request when failures are fixed or new ones appear.
 
 `tool/check_line_coverage.dart` reads `coverage/lcov.info` and exits non-zero under the floor.
 
 ### Why did CI fail on `dart format`?
 
-The format step checks the files the pipeline owns, at the SDK default line length. It does not format the whole repository yet. About 168 Dart files still differ from `dart format`, so a repo-wide check would be red. That sweep is [#519](https://github.com/neiljaywarner/refuge/issues/519). A 100-character page width lands in the same sweep.
+CI runs `dart format --output=none --set-exit-if-changed -l 100` on `lib`, `test`, `tool`, and `packages/belong_lints`. `analysis_options.yaml` sets `formatter.line_length: 100` so editors match.
 
-Fix a format failure on a guarded file with `dart format <file>`. The pre-commit hook formats staged Dart files.
+Fix a format failure with `dart format -l 100 <path>`. The pre-commit hook formats staged Dart files at the same width.
 
 ### Why did analyze fail on `no_print_use_app_logger`?
 
@@ -66,7 +66,23 @@ A `ChangeNotifier` controller (`TextEditingController`, `ScrollController`, `Ani
 
 ### Why are fat-arrow bodies and single quotes not required yet?
 
-`prefer_expression_function_bodies` and `prefer_single_quotes` would fail on the current tree. They land with the mechanical sweep in [#519](https://github.com/neiljaywarner/refuge/issues/519). Switch expressions are preferred in review. There is no built-in lint that requires them.
+`prefer_expression_function_bodies` and `prefer_single_quotes` are enabled in `analysis_options.yaml` after the [#519](https://github.com/neiljaywarner/refuge/issues/519) sweep. CI still fails only on the three Belong plugin rules above; run `dart fix --apply` locally when analyze reports these style hints. Switch expressions are preferred in review when they stay readable.
+
+### Primary constructors (#609)
+
+On Dart 3.13+ (our SDK pin), use **primary constructors** for small immutable value types: declare `final` fields in the class header instead of repeating them in a constructor body.
+
+Example (synthetic test type only):
+
+```dart
+class const Point(final int x, final int y);
+```
+
+Production pilots include `CalmPushDisplay`, `AvatarCropResult`, and `lib/src/core/geometry/point.dart`. Do not use primary constructors on widgets, repositories, or types with heavy `factory` / side-effect logic. A custom `belong_lints` rule is optional later ([#609](https://github.com/neiljaywarner/refuge/issues/609)).
+
+### Dot shorthands (#610)
+
+When the context type is known (for example `padding:` expects `EdgeInsets`), prefer constructor dot-shorthands: `const .symmetric(...)`, `const .all(...)`, `.circular(...)`, and enum-style `.start` on `CrossAxisAlignment`. Pilot started in `lib/src/core/presentation/`; most other `lib/` files use shorthands after [#632](https://github.com/neiljaywarner/refuge/issues/632). `home_screen.dart` may lag during parallel agent work. Skip shorthands when the analyzer reports `dot_shorthand_missing_context`. A custom `belong_lints` rule is deferred ([#610](https://github.com/neiljaywarner/refuge/issues/610)).
 
 ### Why did the deploy workflow fail before the Flutter build?
 
@@ -81,13 +97,22 @@ A dry run does not need those secrets:
 
 GitHub Actions → Deploy → Run workflow → dry run enabled.
 
+### How is the private feedback GitHub token created?
+
+`FEEDBACK_GITHUB_PAT` is a fine-grained personal access token created in the GitHub web UI, then stored as a secret on the Appwrite function `feedback-forward`. The steps, including the Firebase Admin JSON secret and the preview stamp check, are in [Feedback forward function](Feedback-Forward-Function). Do not commit the token or the service-account JSON.
+
 ### What does a merge to `main` deploy?
 
-The deploy workflow checks out the commit, then runs `tool/deploy_release.dart`. That script builds Flutter web with `GIT_COMMIT_SHA`, `BUILD_TIME_MS`, and `RELEASE_TAG`, writes `build/web/version.json`, deploys a Hosting preview channel kept for 14 days, and then deploys production Hosting (`https://belongonthespectrum.web.app`).
+Since [#586](https://github.com/neiljaywarner/refuge/issues/586), a **push to `main`** runs `tool/deploy_dev_web.dart`. That builds Flutter web for the **dev** site and deploys **`https://dev-belongonthespectrum.web.app`**. The workflow also uploads a **`refuge-dev-release-apk`** artifact (and may distribute a dev APK when `FIREBASE_ANDROID_DEV_APP_ID` is set). It does **not** update production Hosting.
 
-It does not create a GitHub Release on every commit. Releases stay on `dart run tool/deploy_release.dart --version <tag> --github-release` from a trusted machine, or a later change. App Distribution runs only when someone starts the workflow by hand with "distribute Android" enabled.
+**Production** (`https://belongonthespectrum.web.app`) deploys only when:
 
-The version string for an automatic deploy is `ci-` plus the first seven characters of the commit SHA. The About screen still shows the full 40-character SHA from the dart-define.
+- someone pushes a **`v*` tag** (the workflow runs `tool/deploy_release.dart --prod`), or
+- someone starts **Deploy → Run workflow** with **Publish production Hosting** enabled (`workflow_dispatch` with `production: true`).
+
+Preview channels from `tool/deploy_release.dart` are short-lived release candidates, not the dev site. GitHub Releases and App Distribution still follow DEPLOYMENT.md or the manual workflow inputs.
+
+The version string for an automatic **dev** deploy is `ci-` plus the first seven characters of the commit SHA. The About screen still shows the full 40-character SHA from the dart-define when the binary was built with one.
 
 ### Hosting is up, but About still shows `unknown` or an old SHA
 
@@ -115,6 +140,7 @@ Prefer `BelongTextStyles.of(context)` (`title`, `body`, `caption`, `emphasis`) o
 | Plugin diagnostics never appear in the IDE | Restart the Dart analysis server after `flutter pub get`. |
 | `flutter analyze` warns that a plugin failed to load | Run `flutter pub get` at the repo root so `packages/belong_lints` is fetched. |
 | Deploy log stops at "Missing Firebase credentials" | Add `FIREBASE_SERVICE_ACCOUNT` or `FIREBASE_TOKEN` in repository secrets. |
-| Preview channel deploy returns 403 | The service account needs Hosting admin on project `belongonthespectrum`. |
+| Preview channel or Hosting deploy returns 403 | The service account needs Firebase Hosting admin on project `belongonthespectrum`, plus **`roles/serviceusage.serviceUsageConsumer`** so the Firebase CLI can call Google APIs ([#627](https://github.com/neiljaywarner/refuge/issues/627)). |
+| Daily Test Lab upload returns 403 `storage.objects.create` on `gs://test-lab-*` | Secret `FIREBASE_SERVICE_ACCOUNT` is the hosting CI service account on project `belongonthespectrum`. The documented default Test Lab bucket requires project **`roles/editor`**. A bucket-level grant is only a workaround if that policy still denies `storage.objects.create` after Editor. A project-owned bucket via repository variable `FTL_RESULTS_BUCKET` avoids Editor. Commands: [Firebase Test Lab and Patrol](Firebase-Test-Lab-and-Patrol-Guide). |
 | Coverage job fails around the floor | Look at the printed `hit/found` line. Add tests or, if the suite shrank for a good reason, change `--min` in `.github/workflows/ci.yml` in a reviewed PR. |
-| Format CI and your editor disagree | Both should use `dart format` with no `-l` flag until #519. |
+| Format CI and your editor disagree | Both should use `dart format -l 100` (or `formatter.line_length: 100` in analysis_options). |

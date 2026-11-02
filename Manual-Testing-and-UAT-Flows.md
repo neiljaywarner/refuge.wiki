@@ -187,24 +187,22 @@ On **dev** Android or [dev web](https://dev-belongonthespectrum.web.app/), you c
 
 ---
 
-### Flow 8: Clean Top Bar Auth State 👤
-*Goal: Ensure the top app bar displays a clean, unambiguous state for both guests and authenticated members.*
+### Flow 8: Sign-in wall, then signed-in top bar 👤
+*Goal: A signed-out person never sees the feed. After sign-in, the top bar shows only the member avatar.*
 
-1. **Guest / Signed-Out State**:
-   - Sign out of your account.
-   - Look at the top-right corner of the app bar.
-   - **Expected**: A single **Sign In** button appears with an icon. No initials avatar is shown.
+1. **Signed-out / members-only wall**:
+   - Sign out of your account, or launch with a cleared session.
+   - **Expected**: Only the **Sign In to Belong** wall. No feed, no Demo Mode banner, no Vote & Feedback, no top-bar **Sign In** on a populated home screen.
+   - On **dev** Android or [dev web](https://dev-belongonthespectrum.web.app/), the two example-user buttons may appear under the form (see **[Dev example accounts](Dev-Example-Accounts)**).
 2. **Authenticated / Signed-In State**:
-   - Sign in to your account.
+   - Sign in with a real account, or tap an example-user button on a dev build.
    - Look at the top-right corner of the app bar.
-   - **Expected**: A circular initials avatar (e.g., `NF`) is shown. The redundant **Sign In** button is completely hidden.
+   - **Expected**: A circular initials avatar is shown. The feed is visible. There is no guest/demo browse.
 
 ---
 
 ## 💡 4. How to Submit Feedback
 
-If you find anything confusing, broken, or delightful, please let us know:
-1. **Inside the App**: Use **Flow 5** (Vote & Feedback $\rightarrow$ Share Feedback tab) to send thoughts directly.
-2. **By Email / Message**: Send your notes, screenshots, or screen recordings directly to the Belong Welcome Team.
+If you find anything confusing, broken, or delightful, use in-app **Vote & Feedback** only. Open **Flow 5** (Vote & Feedback → Share Feedback) and send the note, screenshots, and screen recordings from the app.
 
 *Thank you for being part of building a welcoming, sensory-friendly refuge for autistic believers and friends!*

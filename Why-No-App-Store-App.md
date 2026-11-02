@@ -7,9 +7,9 @@
 
 ## 💡 The 10-Second Short Answer
 
-**You don't need to search the App Store or Google Play Store because Belong on the Spectrum is already an app on your phone right now!**
+**The Play Store and the App Store do not have Belong yet.** If you have an Android phone, install the [Android open beta](Get-Belong-on-Your-Phone#android-open-beta). GIF search and message alerts work better in that app. If you have an iPhone, add the website to your Home Screen. The steps for both are on **[Get Belong on your phone](Get-Belong-on-Your-Phone)**.
 
-When you open **[belongonthespectrum.web.app](https://belongonthespectrum.web.app)** in your phone's web browser (Safari on iPhone, Chrome on Android), you can tap **"Install App"** or **"Add to Home Screen"** in 2 seconds. 
+You can also keep the website on your home screen. When you open **[belongonthespectrum.web.app](https://belongonthespectrum.web.app)** in your phone's web browser (Safari on iPhone, Chrome on Android), you can tap **"Install App"** or **"Add to Home Screen"** in 2 seconds. 
 
 Once added:
 - It gets an official **Belong** gold infinity icon right on your phone's Home Screen next to your other apps.
@@ -124,9 +124,9 @@ That's it! The **Belong** app icon now lives right on your iPhone Home Screen. T
 It is a **Progressive Web App (PWA)**, which is an industry standard supported by Apple, Google, and Microsoft. On Android, your phone actually builds a native **WebAPK package** behind the scenes, integrating Belong directly into Android's application manager, app drawer, and system settings!
 
 ### *"Will we ever be in the official Apple & Google Stores?"*
-**Yes!** We already have an official compiled **Android APK** (`com.belongonthespectrum.sanctuary`) that we test on physical Google Pixels, and an official **iOS native build** is scheduled for release in **Mid-November 2026 (`v1.1.0`)**. 
+**Yes!** We already have an official compiled **Android APK** (`com.belongonthespectrum.refuge`) that we test on physical Google Pixels, and an official **iOS native build** is scheduled for release in **Mid-November 2026 (`v1.1.0`)**. 
 
-However, during our current community transition and initial soft launch, the web app provides **100% of the fellowship, reflections, spaces, and sensory comfort** with **0% of the app store friction**.
+For soft launch, the web app is how members use Belong. App Store and Play listings are later ([#765](https://github.com/neiljaywarner/refuge/issues/765)).
 
 ### *"Do I have to pay anything?"*
 **Never.** Belong on the Spectrum is 100% free. There are no subscriptions, no in-app purchases, and no advertisements.
